@@ -1,0 +1,17 @@
+# Public demo on Render's free plan. The database is on Neon, because Render's free one is deleted after 30 days.
+services:
+  - type: web
+    name: simshop-qa
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /actuator/health/readiness
+    # Only deploy a commit that passed every check in GitHub Actions.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        sync: false # asked for once, when the service is created
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        generateValue: true
