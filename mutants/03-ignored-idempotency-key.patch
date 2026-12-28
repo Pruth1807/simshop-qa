@@ -1,0 +1,17 @@
+Bug: A repeated payment request is treated as a new one
+Suite: java PaymentApiTest
+Caught by: repeatingARequestReturnsTheFirstPayment
+
+diff --git a/app/src/main/java/com/simshop/OrderService.java b/app/src/main/java/com/simshop/OrderService.java
+index 793d8f2..bb3eb60 100644
+--- a/app/src/main/java/com/simshop/OrderService.java
++++ b/app/src/main/java/com/simshop/OrderService.java
+@@ -108,7 +108,7 @@ class OrderService {
+         String last4 = cardNumber.substring(cardNumber.length() - 4);
+         var earlier = db.sql("SELECT * FROM payments WHERE order_id = ? AND idempotency_key = ?")
+                 .params(orderId, idempotencyKey).query(Payment.class).optional();
+-        if (earlier.isPresent()) {
++        if (false) {
+             if (!earlier.get().cardLast4().equals(last4)) {
+                 throw ApiException.conflict("IDEMPOTENCY_KEY_REUSED",
+                         "This key was already used with a different card");

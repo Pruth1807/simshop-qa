@@ -1,0 +1,17 @@
+Bug: The page makes a new payment key for every click
+Suite: playwright network-faults
+Caught by: paying again after a lost reply charges once
+
+diff --git a/app/src/main/resources/static/app.js b/app/src/main/resources/static/app.js
+index 55fbe65..f2c7add 100644
+--- a/app/src/main/resources/static/app.js
++++ b/app/src/main/resources/static/app.js
+@@ -243,7 +243,7 @@ function paymentForm(order) {
+       e.preventDefault();
+       run(pay, error, async () => {
+         const cardNumber = card.value.replace(/\s/g, '');
+-        if (keyCard !== null && keyCard !== cardNumber) key = crypto.randomUUID();
++        key = crypto.randomUUID();
+         keyCard = cardNumber;
+         const payment = await api(`/orders/${order.id}/payments`,
+           { method: 'POST', body: { cardNumber }, headers: { 'Idempotency-Key': key } });

@@ -1,0 +1,17 @@
+Bug: The quantity box has no name for screen readers
+Suite: playwright accessibility
+Caught by: shop, cart and order pages meet WCAG AA rules
+
+diff --git a/app/src/main/resources/static/app.js b/app/src/main/resources/static/app.js
+index 55fbe65..11b4ca1 100644
+--- a/app/src/main/resources/static/app.js
++++ b/app/src/main/resources/static/app.js
+@@ -161,7 +161,7 @@ async function cartPage() {
+         el('tbody', {}, products.map(p => el('tr', { testid: `cart-${p.sku}` },
+           el('td', {}, p.name), el('td', {}, euro(p.priceCents)),
+           el('td', {}, el('select', {
+-            'aria-label': `Quantity of ${p.name}`, onchange: e => change(p.id, Number(e.target.value)),
++            onchange: e => change(p.id, Number(e.target.value)),
+           }, [1, 2, 3, 4, 5].map(n => el('option', { value: n, selected: n === c[p.id] }, String(n))))),
+           el('td', {}, el('button', {
+             className: 'quiet', type: 'button', 'aria-label': `Remove ${p.name}`, onclick: () => change(p.id, 0),

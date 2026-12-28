@@ -1,0 +1,16 @@
+Bug: Customers can use the admin API
+Suite: java PermissionApiTest
+Caught by: customersCannotUseAdmin
+
+diff --git a/app/src/main/java/com/simshop/SecurityConfig.java b/app/src/main/java/com/simshop/SecurityConfig.java
+index ef1b61c..ec14f43 100644
+--- a/app/src/main/java/com/simshop/SecurityConfig.java
++++ b/app/src/main/java/com/simshop/SecurityConfig.java
+@@ -34,7 +34,6 @@ class SecurityConfig {
+                 .authorizeHttpRequests(a -> a
+                         .requestMatchers("/api/auth/**").permitAll()
+                         .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                         .requestMatchers("/api/**").authenticated()
+                         .anyRequest().permitAll())
+                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(roles())))

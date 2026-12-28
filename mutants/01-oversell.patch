@@ -1,0 +1,22 @@
+Bug: Stock is checked first and taken later, so buyers can race
+Suite: java OrderApiTest
+Caught by: buyersCompetingForTheLastItemsCannotOversell
+
+diff --git a/app/src/main/java/com/simshop/OrderService.java b/app/src/main/java/com/simshop/OrderService.java
+index 793d8f2..5185854 100644
+--- a/app/src/main/java/com/simshop/OrderService.java
++++ b/app/src/main/java/com/simshop/OrderService.java
+@@ -85,9 +85,10 @@ class OrderService {
+     private Item reserve(Line line) {
+         // Checking and taking stock in one statement is what stops two buyers getting the last item.
+         return db.sql("""
+-                UPDATE products SET stock = stock - :quantity
+-                WHERE id = :id AND stock >= :quantity
+-                RETURNING name, price_cents
++                UPDATE products p SET stock = greatest(0, old.stock - :quantity)
++                FROM (SELECT id, stock, pg_sleep(0.05) FROM products WHERE id = :id) old
++                WHERE p.id = old.id AND old.stock >= :quantity
++                RETURNING p.name, p.price_cents
+                 """).param("quantity", line.quantity()).param("id", line.productId())
+                 .query(Priced.class).optional()
+                 .map(p -> new Item(line.productId(), p.name(), line.quantity(), p.priceCents()))

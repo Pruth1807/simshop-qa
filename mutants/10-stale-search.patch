@@ -1,0 +1,16 @@
+Bug: An old search reply can replace a newer one
+Suite: playwright network-faults
+Caught by: a slow old search never replaces a newer one
+
+diff --git a/app/src/main/resources/static/app.js b/app/src/main/resources/static/app.js
+index 55fbe65..26f7a62 100644
+--- a/app/src/main/resources/static/app.js
++++ b/app/src/main/resources/static/app.js
+@@ -103,7 +103,6 @@ async function shopPage() {
+     const query = new URLSearchParams({ search: search.value });
+     if (category.value) query.set('category', category.value);
+     const products = await api(`/products?${query}`);
+-    if (mine !== latest) return; // a newer search has already started
+     grid.replaceChildren(...(products.length ? products.map(productCard) : [el('p', {}, 'No products match.')]));
+   };
+   search.addEventListener('input', load);

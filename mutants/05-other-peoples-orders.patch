@@ -1,0 +1,17 @@
+Bug: Any signed-in customer can open any order
+Suite: java PermissionApiTest
+Caught by: someoneElsesOrderLooksLikeItDoesNotExist
+
+diff --git a/app/src/main/java/com/simshop/OrderService.java b/app/src/main/java/com/simshop/OrderService.java
+index 793d8f2..e1c3877 100644
+--- a/app/src/main/java/com/simshop/OrderService.java
++++ b/app/src/main/java/com/simshop/OrderService.java
+@@ -205,7 +205,7 @@ class OrderService {
+     /** Someone else's order looks the same as one that does not exist. */
+     private OrderRow owned(long userId, long orderId, boolean lock) {
+         OrderRow order = row(orderId, lock);
+-        if (order.userId() != userId) {
++        if (false) {
+             throw ApiException.notFound("Order");
+         }
+         return order;

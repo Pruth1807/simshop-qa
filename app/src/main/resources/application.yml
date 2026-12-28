@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: simshop
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/simshop}
+    username: ${DB_USER:simshop}
+    password: ${DB_PASSWORD:simshop}
+    hikari:
+      maximum-pool-size: 10
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+simshop:
+  # Neither secret has a default, so the app refuses to start without them.
+  jwt-secret: ${JWT_SECRET}
+  token-ttl: 2h
+  admin-email: ${ADMIN_EMAIL:admin@simshop.test}
+  admin-password: ${ADMIN_PASSWORD}
+  # Unpaid orders give their stock back after this long.
+  payment-window: ${PAYMENT_WINDOW:30m}

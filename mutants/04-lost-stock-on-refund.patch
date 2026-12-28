@@ -1,0 +1,17 @@
+Bug: Refunding does not return the stock
+Suite: java OrderApiTest
+Caught by: stockIsReturnedWhenRefunding
+
+diff --git a/app/src/main/java/com/simshop/OrderService.java b/app/src/main/java/com/simshop/OrderService.java
+index 793d8f2..655f78b 100644
+--- a/app/src/main/java/com/simshop/OrderService.java
++++ b/app/src/main/java/com/simshop/OrderService.java
+@@ -176,7 +176,7 @@ class OrderService {
+     private Order moveTo(OrderRow order, Status from, Status to, String verb) {
+         require(order, from, verb);
+         setStatus(order.id(), to);
+-        if (to == Status.CANCELLED || to == Status.REFUNDED) {
++        if (to == Status.CANCELLED) {
+             db.sql("SELECT product_id, quantity FROM order_items WHERE order_id = ? ORDER BY product_id")
+                     .param(order.id()).query(Line.class).list()
+                     .forEach(l -> db.sql("UPDATE products SET stock = stock + ? WHERE id = ?")

@@ -1,0 +1,16 @@
+Bug: Signing in empties a guest's cart
+Suite: java CucumberTest
+Caught by: A new customer creates an account and buys an item
+
+diff --git a/app/src/main/resources/static/app.js b/app/src/main/resources/static/app.js
+index 55fbe65..a1b191f 100644
+--- a/app/src/main/resources/static/app.js
++++ b/app/src/main/resources/static/app.js
+@@ -178,6 +178,7 @@ function loginPage() {
+   const enter = path => button => run(button, error, async () => {
+     if (!form.reportValidity()) return;
+     store.write('session', await api(path, { method: 'POST', body: { email: email.value, password: password.value } }));
++    store.write('cart', {});
+     drawNav();
+     location.hash = cartCount() ? '#/cart' : '#/';
+   });

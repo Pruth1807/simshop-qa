@@ -1,0 +1,17 @@
+Bug: The card is charged without the delivery fee
+Suite: java LedgerDbTest
+Caught by: paidOrdersHaveOneFullPaymentAndUnpaidOrdersHaveNone
+
+diff --git a/app/src/main/java/com/simshop/OrderService.java b/app/src/main/java/com/simshop/OrderService.java
+index 793d8f2..44c9a71 100644
+--- a/app/src/main/java/com/simshop/OrderService.java
++++ b/app/src/main/java/com/simshop/OrderService.java
+@@ -121,7 +121,7 @@ class OrderService {
+                 INSERT INTO payments (order_id, idempotency_key, status, decline_reason, amount_cents, card_last4)
+                 VALUES (?, ?, ?, ?, ?, ?) RETURNING *
+                 """).params(orderId, idempotencyKey, result.approved() ? "APPROVED" : "DECLINED",
+-                        result.declineReason(), order.totalCents(), last4)
++                        result.declineReason(), order.subtotalCents(), last4)
+                 .query(Payment.class).single();
+         if (result.approved()) {
+             setStatus(orderId, Status.PAID);
