@@ -1,10 +1,12 @@
 # SimShop
 
+[![Tests](https://github.com/Pruth1807/simshop-qa/actions/workflows/tests.yml/badge.svg)](https://github.com/Pruth1807/simshop-qa/actions/workflows/tests.yml) [Latest test reports](https://pruth1807.github.io/simshop-qa/)
+
 A small phone plan and accessory store, built as a realistic system to test. It has a web page, a REST API and a PostgreSQL database.
 
 It comes with two automated test suites, and a script that plants bugs in the app to check that the tests catch them.
 
-**Status:** the app and both test suites are ready. The CI pipeline, load tests and public deployment come next.
+Every push runs all of it in GitHub Actions and publishes the reports. A public copy of the shop comes next.
 
 ## Run it
 
@@ -45,6 +47,16 @@ npm test
 npx playwright show-report
 ```
 
+**Load test:** JMeter sends 20 customers through the whole purchase for a minute. The run fails on any error, or if 95% of requests for any step are not answered within 200 ms.
+
+```sh
+cd tests-load
+mvn verify
+python3 check_results.py
+```
+
+The JMeter dashboard is written to `tests-load/target/jmeter/reports/checkout/index.html`.
+
 **The app's own tests** start their own PostgreSQL, so they only need Docker: `cd app && mvn test`.
 
 ## Check that the tests catch bugs
@@ -62,4 +74,4 @@ This plants the 11 bugs in [`mutants`](mutants) one at a time, such as overselli
 
 ## Built with
 
-Java 21, Spring Boot 4.2, PostgreSQL 17, plain JavaScript, JUnit 6, REST Assured 7, Selenium 4, Cucumber 8, Playwright and axe.
+Java 21, Spring Boot 4.2, PostgreSQL 17, plain JavaScript, JUnit 6, REST Assured 7, Selenium 4, Cucumber 8, Playwright, axe and JMeter.

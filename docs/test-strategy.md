@@ -23,6 +23,7 @@ Tests go where a fault would cost money, leak data or stop a sale. Everything el
 | `tests-java` database | JDBC, SQL | That stored orders, payments and stock agree with each other |
 | `tests-java` UI | Selenium, Cucumber, page objects | Business journeys, readable by a product owner |
 | `tests-playwright` | Playwright, TypeScript, axe | Network faults, browser differences, mobile, accessibility |
+| `tests-load` | JMeter | That 20 customers can buy at once without errors or long waits |
 
 Selenium and Playwright share only the basic purchase. The Playwright suite focuses on faults it can create by controlling network traffic.
 
@@ -42,5 +43,5 @@ A passing suite proves little on its own. `scripts/prove-tests.sh` plants one bu
 
 - Sending the same new order twice makes two unpaid orders. Only payment is protected against repeats. The extra order expires after 30 minutes.
 - The 30 minute expiry is tested inside the app, where the clock can be controlled.
-- Load testing comes with the pipeline.
+- The load test runs on a shared GitHub machine, so its limits catch big slowdowns, not small ones.
 - There is no limit on sign-in attempts. That is out of scope for the demo.

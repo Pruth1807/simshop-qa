@@ -81,6 +81,54 @@ jobs:
           name: playwright-report
           path: tests-playwright/playwright-report
 
+  load:
+    name: Load test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - name: Start the shop
+        run: docker compose up --build --wait
+      - run: mvn -B verify
+        working-directory: tests-load
+      - name: Check speed and errors against the limits
+        run: python3 check_results.py
+        working-directory: tests-load
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: load-report
+          path: tests-load/target/jmeter/reports
+
+  # Runs after a failure too, so the public page never hides a red result.
+  reports:
+    name: Publish reports
+    needs: [app, java, playwright, load]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: site }
+      - run: python3 scripts/report_site.py site
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
   prove:
     name: Tests catch planted bugs
     if: inputs.prove
